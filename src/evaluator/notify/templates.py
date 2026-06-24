@@ -173,22 +173,11 @@ def format_run_summary_email(
         f"Routed to human:         {routed}",
         f"Completeness mismatches: {len(mismatches)}",
     ]
-    if per_entity:
+    if mismatches:
         text_lines.append("")
-        text_lines.append("Per entity (⚠ = completeness mismatch):")
-        for e in per_entity:
-            flag = "⚠" if getattr(e, "completeness_mismatch", False) else " "
-            comp = getattr(e, "computed_completeness", None)
-            claim = getattr(e, "claimed_completeness", None)
-            comp_s = f"{comp:.2f}" if isinstance(comp, (int, float)) else "—"
-            claim_s = f"{claim:.2f}" if isinstance(claim, (int, float)) else "—"
-            text_lines.append(
-                f"  {flag} {getattr(e, 'name', '?'):<32s} "
-                f"{getattr(e, 'entity_type', '?'):<10s} "
-                f"auto={getattr(e, 'auto_approved', 0):<3d} "
-                f"routed={getattr(e, 'routed_to_human', 0):<3d} "
-                f"computed={comp_s} claimed={claim_s}"
-            )
+        text_lines.append("Flagged entities:")
+        for n in mismatches:
+            text_lines.append(f"  - {n}")
     if log_path:
         text_lines.append("")
         text_lines.append(f"Log: {log_path}")

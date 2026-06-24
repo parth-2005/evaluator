@@ -24,6 +24,7 @@ from .models import (
     CalibrationSnapshot,
     FieldResultRow,
     HumanLabelRow,
+    IntermediateLog,
     VerificationRunRow,
 )
 
@@ -200,6 +201,135 @@ class FeedbackStore:
     ) -> list[FieldResultRow]:
         with self.session() as s:
             stmt = select(FieldResultRow).where(FieldResultRow.run_id == run_id)
+            return list(s.execute(stmt).scalars().all())
+
+    # --- intermediate logs ---------------------------------------------------
+
+    def record_intermediate(
+        self,
+        *,
+        run_id: str,
+        kind: str,
+        payload: Any | None = None,
+        entity_id: str | None = None,
+        entity_name: str | None = None,
+        name: str | None = None,
+        created_at: datetime | None = None,
+    ) -> int:
+        """Persist an arbitrary intermediate-stage record.
+
+        `kind` is the discriminator (`format_check`, `completeness`,
+        `escalation`, `entity_error`, `run_summary`, ...). `name` is an
+        optional sub-key — typically the rubric field name.
+
+        Payload must be JSON-serializable; pydantic instances should be
+        passed via `model_dump(mode="json")` by the caller.
+        """
+        with self.session() as s:
+            row = IntermediateLog(
+                run_id=run_id,
+                entity_id=entity_id,
+                entity_name=entity_name,
+                kind=kind,
+                name=name,
+                payload=payload,
+                created_at=created_at or datetime.now(UTC),
+            )
+            s.add(row)
+            s.commit()
+            return row.id
+
+    def record_format_check(
+        self,
+        *,
+        run_id: str,
+        entity_id: str | None,
+        entity_name: str | None,
+        result,  # FormatCheckResult — duck-typed to avoid the import
+    ) -> int:
+        return self.record_intermediate(
+            run_id=run_id,
+            entity_id=entity_id,
+            entity_name=entity_name,
+            kind="format_check",
+            name=result.field_name,
+            payload=result.model_dump(mode="json"),
+        )
+
+    def record_completeness(
+        self,
+        *,
+        run_id: str,
+        entity_id: str | None,
+        entity_name: str | None,
+        report,  # CompletenessReport
+    ) -> int:
+        return self.record_intermediate(
+            run_id=run_id,
+            entity_id=entity_id,
+            entity_name=entity_name,
+            kind="completeness",
+            payload=report.model_dump(mode="json"),
+        )
+
+    def record_escalation(
+        self,
+        *,
+        run_id: str,
+        entity_id: str | None,
+        entity_name: str | None,
+        decision,  # EscalationDecision
+    ) -> int:
+        return self.record_intermediate(
+            run_id=run_id,
+            entity_id=entity_id,
+            entity_name=entity_name,
+            kind="escalation",
+            name=decision.field_name,
+            payload=decision.model_dump(mode="json"),
+        )
+
+    def record_entity_error(
+        self,
+        *,
+        run_id: str,
+        entity_id: str | None,
+        entity_name: str,
+        error: BaseException,
+        traceback_str: str | None = None,
+    ) -> int:
+        return self.record_intermediate(
+            run_id=run_id,
+            entity_id=entity_id,
+            entity_name=entity_name,
+            kind="entity_error",
+            name=type(error).__name__,
+            payload={
+                "type": type(error).__name__,
+                "message": str(error),
+                "traceback": traceback_str,
+            },
+        )
+
+    def record_run_summary(
+        self,
+        *,
+        run_id: str,
+        summary_dict: dict,
+    ) -> int:
+        return self.record_intermediate(
+            run_id=run_id,
+            kind="run_summary",
+            payload=summary_dict,
+        )
+
+    def list_intermediate(
+        self, *, run_id: str, kind: str | None = None
+    ) -> list[IntermediateLog]:
+        with self.session() as s:
+            stmt = select(IntermediateLog).where(IntermediateLog.run_id == run_id)
+            if kind is not None:
+                stmt = stmt.where(IntermediateLog.kind == kind)
             return list(s.execute(stmt).scalars().all())
 
     def latest_calibration(

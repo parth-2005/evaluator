@@ -16,3 +16,12 @@ wheels/
 
 /data
 /templates
+
+
+*.json
+*.xlsx
+
+*.db
+
+*.log
+*.jsonl

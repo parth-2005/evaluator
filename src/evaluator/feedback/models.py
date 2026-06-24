@@ -85,3 +85,26 @@ class CalibrationSnapshot(Base):
     n: Mapped[int] = mapped_column(Integer, nullable=False)
     threshold: Mapped[float | None] = mapped_column(Float)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class IntermediateLog(Base):
+    """Catch-all for intermediate stages we want to inspect later (format
+    checks, completeness reports, escalation decisions, per-entity errors,
+    run-summary snapshots).
+
+    Schema is intentionally generic: every row carries `kind` so analytics
+    queries can filter (e.g. `kind="format_check"`) without bespoke tables.
+    """
+
+    __tablename__ = "intermediate_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(
+        String, ForeignKey("verification_runs.run_id"), nullable=False
+    )
+    entity_id: Mapped[str | None] = mapped_column(String)
+    entity_name: Mapped[str | None] = mapped_column(String)
+    kind: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    name: Mapped[str | None] = mapped_column(String)
+    payload: Mapped[Any | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)

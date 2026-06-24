@@ -21,6 +21,7 @@ from .models import (
     CalibrationSnapshot,
     FieldResultRow,
     HumanLabelRow,
+    IntermediateLog,
     VerificationRunRow,
 )
 from .store import FeedbackStore
@@ -40,6 +41,7 @@ __all__ = [
     "FieldKind",
     "FieldResultRow",
     "HumanLabelRow",
+    "IntermediateLog",
     "ThresholdTable",
     "VerificationRunRow",
     "compute_agreement",

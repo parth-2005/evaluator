@@ -138,11 +138,9 @@ def test_run_summary_email_renders_table_and_flags() -> None:
     assert "Run complete" in subj
     assert "2 entities" in subj
     assert "15 routed" in subj
-    # Every entity must appear in the plaintext body, with the flagged one
-    # clearly marked. (Flagged-only is too easy to miss in a quick scan,
-    # and the email exists to give a useful debrief.)
+    # Text body lists flagged entities only (Yang Li); HTML table shows everyone.
     assert "Yang Li" in text
-    assert "Braatz" in text
+    assert "Braatz" not in text
     assert "logs/x.log" in text
     # HTML rendered table — every entity shows up.
     assert "<table" in html_

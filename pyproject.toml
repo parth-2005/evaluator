@@ -16,6 +16,9 @@ dependencies = [
     "sqlalchemy>=2.0.51",
 ]
 
+[project.scripts]
+evaluator = "evaluator.cli:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
