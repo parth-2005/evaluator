@@ -1,0 +1,67 @@
+# Researcher fieldmap: nested dossier JSON -> flat rubric field names.
+#
+# Source-of-truth observations from real dossier JSONs:
+#   detail.research_topics            -> str, semicolon-separated
+#   detail.affiliated_startup_list    -> str, semicolon-separated
+#   detail.industry_affiliation       -> str, semicolon-separated
+#   detail.relevance_rationale        -> list[str]
+#   detail.credibility_rationale      -> list[str]
+#   detail.commercialization_experience_rationale -> list[str]
+#   detail.papers[]                   -> list[dict] with title/year/authors/...
+#   detail.ip_records[]               -> list[dict] with title/filing_year/...
+
+scalar:
+  researcher_name: researcher_name
+  university_organization_name: university_organization_name
+  group_lab_name: group_lab_name
+  department: department
+  h_index: h_index
+  total_citations: total_citations
+  google_scholar_url: google_scholar_url
+  relevance_score: relevance_score
+  credibility_score: credibility_score
+  commercialization_experience_score: commercialization_experience_score
+
+split:
+  - detail_key: research_topics
+    pattern: "research_topics_{i}"
+    max: 10
+    delimiter: ";"
+  - detail_key: affiliated_startup_list
+    pattern: "startup_affiliation_{i}"
+    max: 6
+    delimiter: ";"
+  - detail_key: industry_affiliation
+    pattern: "industry_affiliation_{i}"
+    max: 10
+    delimiter: ";"
+  - detail_key: relevance_rationale
+    pattern: "relevance_rationale_{i}"
+    max: 5
+  - detail_key: credibility_rationale
+    pattern: "credibility_rationale_{i}"
+    max: 5
+  - detail_key: commercialization_experience_rationale
+    pattern: "commercialization_experience_rationale_{i}"
+    max: 5
+
+array:
+  - detail_key: papers
+    max: 4
+    attributes:
+      title: "recent_relevant_paper_{i}"
+      year: "paper_year_{i}"
+      authors: "Authors_paper_{i}"
+      abstract: "Abstract_{i}"
+      url: "URL_{i}"
+      journal_or_conference: "journal_or_conference_{i}"
+      citations: "number_citations_{i}"
+      impact_factor: "journal_impact_factor_{i}"
+  - detail_key: ip_records
+    max: 5
+    attributes:
+      title: "recent_ip__title_{i}"
+      filing_year: "ip_filing_year_{i}"
+      assignee: "ip_assignee_{i}"
+      status: "ip_status_{i}"
+      url: "ip_url_{i}"

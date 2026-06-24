@@ -1,0 +1,106 @@
+# Startup fieldmap: nested dossier JSON -> flat rubric field names.
+#
+# Source-of-truth observations from real dossier JSONs:
+#   detail.founders            -> list[str] (e.g. "Scott Case (Co-founder)")
+#   detail.investors           -> list[str]
+#   detail.customers           -> list[str]
+#   detail.competitors         -> list[str]
+#   detail.moats               -> list[str]
+#   detail.key_risks           -> list[str]
+#   detail.leadership[]        -> list[dict] {name, title}
+#   detail.awards[]            -> list[dict] {name, year}
+#   detail.media[]             -> list[dict] {title, month, year}
+#   detail.patents[]           -> list[dict] {title, number, year, status, url}
+#   detail.case_studies[]      -> list[dict] {customer, description}
+#   detail.core_technologies[] -> list[dict] {name, details}
+#   detail.affiliated_labs[]   -> list[dict] {lab_name, institution}
+#   detail.relevance_rationale, detail.credibility_rationale ->
+#       passed through to single flat fields (the rubric has no _N suffix).
+
+scalar:
+  startup_name: startup_name
+  overview_one_liner: overview_one_liner
+  year_founded: year_founded
+  geography: geography
+  stage: stage
+  stage_funding: stage_funding
+  total_funding: total_funding
+  employees: employees
+  website: website
+  relevance_score: relevance_score
+  credibility_score: credibility_score
+  product_description: product_description
+  value_proposition: value_proposition
+  market_analysis: market_analysis
+  current_geographic_footprint: current_geographic_footprint
+  customer_traction_description: customer_traction_description
+  technology_maturity: technology_maturity
+  university_affiliation: university_affiliation
+
+split:
+  - detail_key: founders
+    pattern: "founder_{i}"
+    max: 4
+  - detail_key: investors
+    pattern: "investor_{i}"
+    max: 10
+  - detail_key: customers
+    pattern: "customer_{i}"
+    max: 6
+  - detail_key: competitors
+    pattern: "competitor_{i}"
+    max: 6
+  - detail_key: moats
+    pattern: "moat_{i}"
+    max: 6
+  - detail_key: key_risks
+    pattern: "key_risk_{i}"
+    max: 6
+  # Single-target — the startup rubric has flat `relevance_rationale` only.
+  - detail_key: relevance_rationale
+    pattern: "relevance_rationale"
+    max: 1
+  - detail_key: credibility_rationale
+    pattern: "credibility_rationale"
+    max: 1
+
+array:
+  - detail_key: leadership
+    max: 4
+    attributes:
+      name: "leadership_name_{i}"
+      title: "leadership_title_{i}"
+  - detail_key: awards
+    max: 3
+    attributes:
+      name: "award_{i}_name"
+      year: "award_{i}_year"
+  - detail_key: media
+    max: 6
+    attributes:
+      title: "media_{i}_name"
+      month: "media_{i}_month"
+      year: "media_{i}_year"
+  - detail_key: patents
+    max: 3
+    attributes:
+      title: "patent_{i}_title"
+      number: "patent_{i}_number"
+      year: "patent_{i}_year"
+      status: "patent_{i}_status"
+      url: "patent_{i}_url"
+  - detail_key: case_studies
+    max: 3
+    attributes:
+      customer: "case_study_{i}"
+      description: "case_study_{i}_description"
+  - detail_key: core_technologies
+    max: 6
+    attributes:
+      name: "core_technology_{i}"
+      details: "technology_{i}_details"
+  - detail_key: affiliated_labs
+    max: 3
+    attributes:
+      lab_name: "affiliated_labs_groups_{i}"
+      institution: "researcher_affiliation_{i}"

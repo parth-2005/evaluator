@@ -1,0 +1,16 @@
+# Per-field objectivity overrides for the startup template.
+#
+# The startup template carries an explicit `Objective or Subjective` column
+# so the compiler uses it directly. Add entries here only when the column's
+# value is wrong for a specific field.
+#
+# Schema:
+#   objectivity:
+#     <field_name>: true | false
+#   hybrid:
+#     <field_name>: true | false   # forces Sub/Obj hybrid behaviour
+#
+# Empty for now — flag misclassifications as they surface in phase 6.
+
+objectivity: {}
+hybrid: {}

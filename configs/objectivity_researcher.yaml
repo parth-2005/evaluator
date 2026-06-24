@@ -1,0 +1,55 @@
+# Per-field objectivity overrides for the researcher template.
+#
+# The compiler derives objectivity from the `approach` column:
+#   Scrape / Scrape+LLM -> objective
+#   LLM                  -> subjective
+#
+# This file flips that decision for specific fields where the template's
+# `approach` is misleading. SPEC §4.2:
+#   "research_topics is LLM but treat objective; score fields stay subjective."
+#
+# Add entries here as additional misclassifications surface during phase 6
+# fact-checking.
+
+objectivity:
+  # research_topics are LLM-extracted but verifiable against the researcher's
+  # public publication record / lab page.
+  research_topics_1: true
+  research_topics_2: true
+  research_topics_3: true
+  research_topics_4: true
+  research_topics_5: true
+  research_topics_6: true
+  research_topics_7: true
+  research_topics_8: true
+  research_topics_9: true
+  research_topics_10: true
+
+  # Startup-affiliation lookups have approach="LLM (innovation graph future)"
+  # but are objectively checkable against public registries.
+  startup_affiliation_1: true
+  startup_affiliation_2: true
+  startup_affiliation_3: true
+  startup_affiliation_4: true
+  startup_affiliation_5: true
+  startup_affiliation_6: true
+
+  # Industry affiliations: also LLM-tagged but factually checkable.
+  industry_affiliation_1: true
+  industry_affiliation_2: true
+  industry_affiliation_3: true
+  industry_affiliation_4: true
+  industry_affiliation_5: true
+  industry_affiliation_6: true
+  industry_affiliation_7: true
+  industry_affiliation_8: true
+  industry_affiliation_9: true
+  industry_affiliation_10: true
+
+  # Identity fields: LLM-extracted but objectively verifiable.
+  researcher_name: true
+  university_organization_name: true
+  group_lab_name: true
+  department: true
+
+hybrid: {}
